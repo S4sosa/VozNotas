@@ -17,7 +17,4 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
         await _vm.CargarAsync();
     }
-
-    private async void OnProbarClicked(object? sender, EventArgs e)
-        => await _vm.AgregarNotaAsync("Nota de prueba");
 }

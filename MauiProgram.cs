@@ -1,6 +1,8 @@
 ﻿using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Media;
 using Microsoft.Extensions.Logging;
 using VozNotas.Data;
+using VozNotas.Services;
 using VozNotas.ViewModels;
 
 namespace VozNotas
@@ -15,14 +17,16 @@ namespace VozNotas
             .UseMauiCommunityToolkit()
             .ConfigureFonts(fonts =>
             {
-                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
 
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
             builder.Services.AddSingleton<NotaRepository>();
+            builder.Services.AddSingleton<ISpeechToText>(SpeechToText.Default);
+            builder.Services.AddSingleton<VozService>();
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<MainPage>();
             return builder.Build();
