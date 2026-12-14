@@ -33,6 +33,10 @@ namespace VozNotas
             // Motor activo: Vosk (offline)
             builder.Services.AddSingleton<IVozService, VoskService>();
 
+#if ANDROID
+            builder.Services.AddSingleton<IEscuchaControl, EscuchaControl>();
+#endif
+
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<MainPage>();
             return builder.Build();

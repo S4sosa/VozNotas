@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using VozNotas.Data;
 using VozNotas.Models;
 using VozNotas.Services;
@@ -11,6 +12,7 @@ public partial class MainViewModel : ObservableObject
 {
     private readonly NotaRepository _repo;
     private readonly IVozService _voz;
+    private readonly IEscuchaControl _escucha;
 
     public ObservableCollection<Nota> Notas { get; } = new();
 
@@ -22,10 +24,28 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DictarCommand))]
     private bool _estaPreparando;
 
-    public MainViewModel(NotaRepository repo, IVozService voz)
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DictarCommand))]
+    private bool _escuchaActiva;
+
+    public MainViewModel(NotaRepository repo, IVozService voz, IEscuchaControl escucha)
     {
         _repo = repo;
         _voz = voz;
+        _escucha = escucha;
+
+        EscuchaActiva = EscuchaEstado.Activo;
+
+        // Notas que guarda el servicio en segundo plano
+        WeakReferenceMessenger.Default.Register<MainViewModel, NotaAgregadaMessage>(this, (r, m) =>
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (!r.Notas.Any(n => n.Id == m.Value.Id))
+                    r.Notas.Insert(0, m.Value);
+            }));
+
+        WeakReferenceMessenger.Default.Register<MainViewModel, EscuchaEstadoMessage>(this, (r, m) =>
+            MainThread.BeginInvokeOnMainThread(() => r.EscuchaActiva = m.Value));
     }
 
     public async Task CargarAsync()
@@ -67,6 +87,25 @@ public partial class MainViewModel : ObservableObject
         Notas.Remove(nota);
     }
 
+    [RelayCommand]
+    private async Task AlternarEscuchaAsync()
+    {
+        if (EscuchaActiva)
+        {
+            _escucha.Detener();
+            return;
+        }
+
+        if (EstaEscuchando) return;
+
+        var iniciado = await _escucha.IniciarAsync();
+        if (!iniciado)
+        {
+            await Shell.Current.DisplayAlertAsync("Micrófono",
+                "Activa el permiso de micrófono en Ajustes para usar la escucha activa.", "OK");
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(PuedeDictar))]
     private async Task DictarAsync()
     {
@@ -99,5 +138,6 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
-    private bool PuedeDictar() => !EstaEscuchando && !EstaPreparando;
+    // El micrófono no se comparte: con la escucha activa, el botón de dictar se desactiva
+    private bool PuedeDictar() => !EstaEscuchando && !EstaPreparando && !EscuchaActiva;
 }

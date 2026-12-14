@@ -58,6 +58,29 @@ public class VoskService : IVozService
         }
     }
 
+    // El permiso de micrófono lo pide la app antes de iniciar el servicio
+    public async Task EscucharContinuoAsync(Func<string, Task> alRecibirFrase, CancellationToken ct)
+    {
+        await PrepararAsync();
+
+        var terminado = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var registro = ct.Register(() => terminado.TrySetResult());
+
+        var reconocedor = new Recognizer(_modelo!, SampleRate);
+        var servicio = new SpeechService(reconocedor, SampleRate);
+        try
+        {
+            servicio.StartListening(new OyenteContinuo(alRecibirFrase, terminado));
+            await terminado.Task;
+        }
+        finally
+        {
+            servicio.Cancel();
+            servicio.Shutdown();
+            reconocedor.Close();
+        }
+    }
+
     // Descomprime el modelo en el almacenamiento de la app (solo la primera vez)
     private static async Task<string> ExtraerModeloAsync()
     {
@@ -83,6 +106,21 @@ public class VoskService : IVozService
         return destino;
     }
 
+    // Vosk devuelve JSON como {"text": "hola mundo"}, todo en minúsculas y sin signos
+    private static string? ExtraerTexto(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("text", out var t)) return null;
+
+        var texto = t.GetString();
+        if (string.IsNullOrWhiteSpace(texto)) return null;
+
+        return char.ToUpper(texto[0]) + texto[1..];
+    }
+
+    // Una sola frase (botón de dictar)
     private sealed class Oyente : Java.Lang.Object, IRecognitionListener
     {
         private readonly TaskCompletionSource<string?> _tcs;
@@ -103,19 +141,38 @@ public class VoskService : IVozService
             var texto = ExtraerTexto(json);
             if (texto is not null) _tcs.TrySetResult(texto);
         }
+    }
 
-        private static string? ExtraerTexto(string? json)
+    // Todas las frases (escucha activa)
+    private sealed class OyenteContinuo : Java.Lang.Object, IRecognitionListener
+    {
+        private readonly Func<string, Task> _alRecibirFrase;
+        private readonly TaskCompletionSource _terminado;
+
+        public OyenteContinuo(Func<string, Task> alRecibirFrase, TaskCompletionSource terminado)
         {
-            if (string.IsNullOrWhiteSpace(json)) return null;
-
-            using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("text", out var t)) return null;
-
-            var texto = t.GetString();
-            if (string.IsNullOrWhiteSpace(texto)) return null;
-
-            // Vosk devuelve todo en minúsculas y sin signos
-            return char.ToUpper(texto[0]) + texto[1..];
+            _alRecibirFrase = alRecibirFrase;
+            _terminado = terminado;
         }
+
+        public void OnResult(string? hypothesis)
+        {
+            var texto = ExtraerTexto(hypothesis);
+            if (texto is null) return;
+
+            // Vosk llama en el hilo principal: el guardado va aparte
+            _ = Task.Run(async () =>
+            {
+                try { await _alRecibirFrase(texto); }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Error al procesar frase: {ex}"); }
+            });
+        }
+
+        public void OnFinalResult(string? hypothesis) { }
+        public void OnPartialResult(string? hypothesis) { }
+        public void OnTimeout() { }
+
+        public void OnError(Java.Lang.Exception? exception) =>
+            _terminado.TrySetException(new InvalidOperationException(exception?.Message ?? "Error de Vosk"));
     }
 }

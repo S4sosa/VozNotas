@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="VozNotas.MainPage">
 
-    <Grid RowDefinitions="Auto,*" Padding="20" RowSpacing="12">
-        <Button Text=" Dictar nota"
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20" RowSpacing="12">
+        <Button Text="Dictar nota"
                 Command="{Binding DictarCommand}">
             <Button.Triggers>
                 <DataTrigger TargetType="Button" Binding="{Binding EstaPreparando}" Value="True">
@@ -17,7 +17,18 @@
             </Button.Triggers>
         </Button>
 
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Notas}">
+        <Button Grid.Row="1"
+                Text="Escucha activa"
+                Command="{Binding AlternarEscuchaCommand}">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding EscuchaActiva}" Value="True">
+                    <Setter Property="Text" Value="⏹ Detener escucha activa" />
+                    <Setter Property="BackgroundColor" Value="Red" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Notas}">
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <SwipeView HorizontalOptions="Fill">
