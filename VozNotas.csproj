@@ -79,4 +79,8 @@
 	  <Folder Include="Views\" />
 	</ItemGroup>
 
+	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
+		<ProjectReference Include="VoskBinding\VoskBinding.csproj" />
+	</ItemGroup>
+	
 </Project>

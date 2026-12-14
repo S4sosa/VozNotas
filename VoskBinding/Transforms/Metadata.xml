@@ -5,6 +5,9 @@
 	<!-- Resuelve la ambigüedad de NativeType() en ITypeConverter -->
 	<attr path="/api/package[@name='com.sun.jna']/interface[@name='ToNativeConverter']/method[@name='nativeType' and count(parameter)=0]" name="managedName">ToNativeType</attr>
 
+	<!-- Esta clase implementa las dos interfaces anteriores y no compila; Vosk no la usa -->
+	<remove-node path="/api/package[@name='com.sun.jna']/class[@name='NativeMappedConverter']" />
+
 	<!-- Elimina subpaquetes internos de JNA que Vosk no utiliza -->
 	<remove-node path="/api/package[@name='com.sun.jna.internal']" />
 	<remove-node path="/api/package[@name='com.sun.jna.ptr']" />
