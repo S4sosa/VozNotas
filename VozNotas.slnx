@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="VozNotas.csproj" />
+  <Project Path="VoskBinding/VoskBinding.csproj" />
+  <Project Path="VozNotas.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>

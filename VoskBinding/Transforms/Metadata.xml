@@ -1,0 +1,12 @@
+﻿<metadata>
+	<!-- Evita el conflicto de nombres entre com.sun.jna.JNIEnv y Android.Runtime.JNIEnv -->
+	<remove-node path="/api/package[@name='com.sun.jna']/class[@name='JNIEnv']" />
+
+	<!-- Resuelve la ambigüedad de NativeType() en ITypeConverter -->
+	<attr path="/api/package[@name='com.sun.jna']/interface[@name='ToNativeConverter']/method[@name='nativeType' and count(parameter)=0]" name="managedName">ToNativeType</attr>
+
+	<!-- Elimina subpaquetes internos de JNA que Vosk no utiliza -->
+	<remove-node path="/api/package[@name='com.sun.jna.internal']" />
+	<remove-node path="/api/package[@name='com.sun.jna.ptr']" />
+	<remove-node path="/api/package[@name='com.sun.jna.win32']" />
+</metadata>
