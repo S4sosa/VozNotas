@@ -1,24 +1,23 @@
 ﻿using VozNotas.ViewModels;
 
-namespace VozNotas.ViewModels;
+namespace VozNotas;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    private readonly MainViewModel _vm;
+
+    public MainPage(MainViewModel vm)
     {
-        private readonly MainViewModel _vm;
-
-        public MainPage(MainViewModel vm)
-        {
-            InitializeComponent();
-            BindingContext = _vm = vm;
-        }
-
-        protected override async void OnAppearing()
-        {
-            base.OnAppearing();
-            await _vm.CargarAsync();
-        }
-
-        private async void OnProbarClicked(object? sender, EventArgs e)
-            => await _vm.AgregarNotaAsync("Nota de prueba");
+        InitializeComponent();
+        BindingContext = _vm = vm;
     }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _vm.CargarAsync();
+    }
+
+    private async void OnProbarClicked(object? sender, EventArgs e)
+        => await _vm.AgregarNotaAsync("Nota de prueba");
 }
