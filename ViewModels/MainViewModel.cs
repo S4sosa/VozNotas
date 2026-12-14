@@ -38,6 +38,13 @@ public partial class MainViewModel : ObservableObject
         Notas.Insert(0, nota);
     }
 
+    [RelayCommand]
+    private async Task EliminarAsync(Nota nota)
+    {
+        await _repo.EliminarAsync(nota);
+        Notas.Remove(nota);
+    }
+
     [RelayCommand(CanExecute = nameof(PuedeDictar))]
     private async Task DictarAsync()
     {

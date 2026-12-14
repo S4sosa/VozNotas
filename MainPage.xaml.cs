@@ -1,4 +1,5 @@
-﻿using VozNotas.ViewModels;
+﻿using VozNotas.Models;
+using VozNotas.ViewModels;
 
 namespace VozNotas;
 
@@ -16,5 +17,11 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         await _vm.CargarAsync();
+    }
+
+    private async void OnEliminarInvoked(object? sender, EventArgs e)
+    {
+        if (sender is SwipeItem { BindingContext: Nota nota })
+            await _vm.EliminarCommand.ExecuteAsync(nota);
     }
 }
