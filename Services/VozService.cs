@@ -3,7 +3,7 @@ using CommunityToolkit.Maui.Media;
 
 namespace VozNotas.Services;
 
-public class VozService
+public class VozService : IVozService
 {
     private readonly ISpeechToText _stt;
 

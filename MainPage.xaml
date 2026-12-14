@@ -4,9 +4,12 @@
              x:Class="VozNotas.MainPage">
 
     <Grid RowDefinitions="Auto,*" Padding="20" RowSpacing="12">
-        <Button Text="🎤 Dictar nota"
+        <Button Text=" Dictar nota"
                 Command="{Binding DictarCommand}">
             <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding EstaPreparando}" Value="True">
+                    <Setter Property="Text" Value="Preparando voz..." />
+                </DataTrigger>
                 <DataTrigger TargetType="Button" Binding="{Binding EstaEscuchando}" Value="True">
                     <Setter Property="Text" Value="Escuchando..." />
                     <Setter Property="BackgroundColor" Value="Red" />

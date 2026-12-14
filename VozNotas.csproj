@@ -83,4 +83,10 @@
 		<ProjectReference Include="VoskBinding\VoskBinding.csproj" />
 	</ItemGroup>
 	
+	<ItemGroup>
+		<Compile Remove="VoskBinding\**" />
+		<EmbeddedResource Remove="VoskBinding\**" />
+		<None Remove="VoskBinding\**" />
+		<AndroidLibrary Remove="VoskBinding\**" />
+	</ItemGroup>
 </Project>

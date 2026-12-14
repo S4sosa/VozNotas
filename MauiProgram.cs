@@ -25,8 +25,14 @@ namespace VozNotas
             builder.Logging.AddDebug();
 #endif
             builder.Services.AddSingleton<NotaRepository>();
+
+            // Motor en línea (respaldo)
             builder.Services.AddSingleton<ISpeechToText>(SpeechToText.Default);
             builder.Services.AddSingleton<VozService>();
+
+            // Motor activo: Vosk (offline)
+            builder.Services.AddSingleton<IVozService, VoskService>();
+
             builder.Services.AddSingleton<MainViewModel>();
             builder.Services.AddSingleton<MainPage>();
             return builder.Build();

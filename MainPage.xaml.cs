@@ -17,6 +17,7 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         await _vm.CargarAsync();
+        await _vm.PrepararVozAsync();
     }
 
     private async void OnEliminarInvoked(object? sender, EventArgs e)

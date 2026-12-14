@@ -10,7 +10,7 @@ namespace VozNotas.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly NotaRepository _repo;
-    private readonly VozService _voz;
+    private readonly IVozService _voz;
 
     public ObservableCollection<Nota> Notas { get; } = new();
 
@@ -18,7 +18,11 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DictarCommand))]
     private bool _estaEscuchando;
 
-    public MainViewModel(NotaRepository repo, VozService voz)
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DictarCommand))]
+    private bool _estaPreparando;
+
+    public MainViewModel(NotaRepository repo, IVozService voz)
     {
         _repo = repo;
         _voz = voz;
@@ -29,6 +33,24 @@ public partial class MainViewModel : ObservableObject
         Notas.Clear();
         foreach (var n in await _repo.ListarAsync())
             Notas.Add(n);
+    }
+
+    public async Task PrepararVozAsync()
+    {
+        EstaPreparando = true;
+        try
+        {
+            await _voz.PrepararAsync();
+        }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlertAsync("Voz",
+                $"No se pudo preparar el modelo de voz: {ex.Message}", "OK");
+        }
+        finally
+        {
+            EstaPreparando = false;
+        }
     }
 
     public async Task AgregarNotaAsync(string texto)
@@ -67,11 +89,15 @@ public partial class MainViewModel : ObservableObject
             await Shell.Current.DisplayAlertAsync("Micrófono",
                 "Activa el permiso de micrófono en Ajustes para dictar notas.", "OK");
         }
+        catch (Exception ex)
+        {
+            await Shell.Current.DisplayAlertAsync("Dictado", $"Error: {ex.Message}", "OK");
+        }
         finally
         {
             EstaEscuchando = false;
         }
     }
 
-    private bool PuedeDictar() => !EstaEscuchando;
+    private bool PuedeDictar() => !EstaEscuchando && !EstaPreparando;
 }
